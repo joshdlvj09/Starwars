@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="./img/logosw2.jpg" type="image/x-icon">
+    <title>:: STAR WARS API ::</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="./css/misEstilos.css">
+</head>
+<body>
+
+    <div class="container">
+        <div class="row mt-3">
+            <h3><i class="fa-solid fa-jedi"></i>:: STAR WARS API ::</h3>
+            <p>Este frontend muestra datos de los personajes de Star Wars</p>
+        </div>
+        <form id="frmBuscar">
+            <div class="row mt-3">
+                <div class="col-md-4">
+                    <label class="label-control" for="personaje">Personaje:</label>
+                    <input class="form-control" type="text" name="personaje" id="personaje" placeholder="Teclea el nombre de un personaje, luke, vader,yoda,etc">
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-md-4">
+                    <button class="btn btn-sm btn-warning" id="btnBuscar"><i class="fa-solid fa-magnifying-glass"></i>Buscar</button>
+                </div>
+            </div>
+        </form>
+        <div class="row my-5">
+            <div id="resultado">
+                </div>
+        </div>
+    </div>
+
+<script type="text/javascript">
+    $(function(){
+        //evitar el comportamiento default del formulario
+        $("#frmBuscar").submit(function(e){
+            e.preventDefault()
+            // Agregué la llamada aquí también para que funcione al dar Enter
+            cargarDatos()
+        })
+        
+        //ejecutar la busqueda cuando le demos clic al boton
+        $("#btnBuscar").click(function(e){
+            // Prevenir doble envío si el botón está dentro del form
+            e.preventDefault(); 
+            cargarDatos()
+        })
+    })
+
+    //function de carga de datos
+    function cargarDatos(){
+
+        // CORRECCIÓN PRINCIPAL: Cambiado #nombre por #personaje
+        const nombre = $("#personaje").val().trim()
+
+        //Validamos que personaje no este vacio 
+        if (!nombre){
+            $("#resultado").html('<p style="color: red;">Por favor teclea el nombre de un personaje</p>')
+            return false
+        }
+
+        //Mostramos un mensaje de carga
+        $("#resultado").html('<div class="loading">Buscando...</div>')
+
+        $.ajax({
+            url: 'https://akabab.github.io/starwars-api/api/all.json',
+            method: 'GET',
+            success: function(data){
+                const personaje = data.find(elemento => elemento.name.toLowerCase().includes(nombre.toLowerCase()))
+
+                if(personaje){
+                    // CORRECCIONES EN EL HTML:
+                    // 1. col-md7 -> col-md-7
+                    // 2. col-md-5 -> Cerrada la comilla que faltaba
+                    // 3. max=width -> max-width
+                    $("#resultado").html(`
+                        <div class="card">
+                            <div class="card-body">
+                                <h2 class="card-title">${personaje.name}</h2>
+                                <div class="row">
+                                    <div class="col-md-7">
+                                        <p><strong>Planeta de Origen: </strong> ${personaje.homeworld || 'DESCONOCIDO'}  </p>
+                                        <p><strong>Especie: </strong> ${personaje.species || 'DESCONOCIDO'}  </p>
+                                        <p><strong>Altura: </strong> ${personaje.height || 'DESCONOCIDO'}  </p>
+                                        <p><strong>Masa: </strong> ${personaje.mass || 'DESCONOCIDO'}  </p>
+                                        <p><strong>Genero:  </strong> ${personaje.gender || 'DESCONOCIDO'}  </p>
+                                        <p><strong>Color de ojos: </strong> ${personaje.eyeColor || 'DESCONOCIDO'}  </p>
+                                        <p><strong>Color de cabello </strong> ${personaje.hairColor || 'DESCONOCIDO'}  </p>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <img
+                                        src="${personaje.image}"
+                                        alt="${personaje.name}"
+                                        class="img-fluid"
+                                        style="max-width: 250px; border-radius:20px; border: 4px solid #ffc107; box-shadow: 0 8px 20px rgba(0,0,0,0.3);"
+                                        onerror="this.src='https://placehold.co/300x200?text=Imagen+no+encontrada'"
+                                        >
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `)
+                } else{
+                    $("#resultado").html(`
+                        <p style="color: red;">
+                            ❌ Personaje "${nombre}" no encontrado
+                            <br>Prueba con luke, vader, yoda, han, etc
+                        </p>
+                    `)
+                }
+            },
+            error: function(error){
+                $("#resultado").html(`<p style="color:red;">Error al conectar a la API</p>`)
+                console.log("Error;",error)
+            }
+        })
+    }
+</script>
+</body>
+</html>
